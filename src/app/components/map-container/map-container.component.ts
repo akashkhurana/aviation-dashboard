@@ -8,7 +8,11 @@ import 'leaflet.markercluster';
 import 'leaflet.heat';
 import { gsap } from 'gsap';
 
-// Need to trick TypeScript for leaflet-heat plugin
+// The plugins are loaded via scripts in angular.json for the production build.
+// We use 'Leaflet' for runtime calls to ensure we use the globally patched L object,
+// while still using 'L' for type definitions.
+const Leaflet = (window as any).L || L;
+
 declare module 'leaflet' {
   function heatLayer(latlngs: Array<[number, number, number?]>, options?: any): any;
 }
@@ -66,7 +70,7 @@ export class MapContainerComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private initMap(): void {
-    this.map = L.map(this.mapElement.nativeElement, {
+    this.map = Leaflet.map(this.mapElement.nativeElement, {
       zoomControl: false,
       preferCanvas: true,
       minZoom: 3, // Prevent zooming out to see multiple worlds
@@ -77,28 +81,28 @@ export class MapContainerComponent implements OnInit, AfterViewInit, OnDestroy {
       maxBoundsViscosity: 1.0 // Make bounds fully solid
     }).setView([48.8566, 2.3522], 4);
 
-    L.control.zoom({ position: 'bottomright' }).addTo(this.map);
+    Leaflet.control.zoom({ position: 'bottomright' }).addTo(this.map);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    Leaflet.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
       attribution: '&copy; CartoDB',
       subdomains: 'abcd',
       maxZoom: 20
     }).addTo(this.map);
 
     // Initialize Layers
-    this.markerClusterGroup = L.markerClusterGroup({
+    this.markerClusterGroup = Leaflet.markerClusterGroup({
       chunkedLoading: true,
-      iconCreateFunction: (cluster) => {
+      iconCreateFunction: (cluster: any) => {
         const count = cluster.getChildCount();
-        return L.divIcon({
+        return Leaflet.divIcon({
           html: `<div class="bg-blue-500/80 backdrop-blur-md text-white font-bold rounded-full w-10 h-10 flex items-center justify-center border-2 border-white/20 shadow-lg">${count}</div>`,
           className: 'custom-cluster-icon',
-          iconSize: L.point(40, 40)
+          iconSize: Leaflet.point(40, 40)
         });
       }
     });
 
-    this.heatLayer = L.heatLayer([], {
+    this.heatLayer = Leaflet.heatLayer([], {
       radius: 25,
       blur: 15,
       maxZoom: 17,
@@ -114,8 +118,8 @@ export class MapContainerComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (mode === 'heatmap') {
       const heatPoints = flights.map(f => [f.latitude, f.longitude, 1] as [number, number, number]);
-      this.heatLayer.setLatLngs(heatPoints);
       this.heatLayer.addTo(this.map);
+      this.heatLayer.setLatLngs(heatPoints);
     } else {
       // Process markers for Cluster or Raw Marker mode
       const currentIcaos = new Set(flights.map(f => f.icao24));
@@ -134,7 +138,7 @@ export class MapContainerComponent implements OnInit, AfterViewInit, OnDestroy {
           // Animate existing marker using GSAP
           const marker = this.markers.get(flight.icao24)!;
           const currentPos = marker.getLatLng();
-          const targetPos = L.latLng(flight.latitude, flight.longitude);
+          const targetPos = Leaflet.latLng(flight.latitude, flight.longitude);
 
           // Animate LatLng
           const dummyObj = { lat: currentPos.lat, lng: currentPos.lng };
@@ -164,7 +168,7 @@ export class MapContainerComponent implements OnInit, AfterViewInit, OnDestroy {
         } else {
           // Create new marker
           const icon = this.createFlightIcon(flight);
-          const marker = L.marker([flight.latitude, flight.longitude], { icon });
+          const marker = Leaflet.marker([flight.latitude, flight.longitude], { icon });
 
           marker.on('click', () => {
             this.aviationService.selectedFlight.set(flight);
@@ -190,7 +194,7 @@ export class MapContainerComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private createFlightIcon(flight: Flight): L.DivIcon {
-    return L.divIcon({
+    return Leaflet.divIcon({
       html: `
         <div class="relative flex items-center justify-center w-8 h-8 group">
           <svg class="plane-icon w-6 h-6 text-white drop-shadow-md transition-all duration-300 group-hover:text-blue-400 group-hover:scale-125" style="transform: rotate(${flight.trueTrack}deg);" viewBox="0 0 24 24" fill="currentColor">
@@ -199,8 +203,8 @@ export class MapContainerComponent implements OnInit, AfterViewInit, OnDestroy {
         </div>
       `,
       className: 'custom-flight-icon',
-      iconSize: L.point(32, 32),
-      iconAnchor: L.point(16, 16)
+      iconSize: Leaflet.point(32, 32),
+      iconAnchor: Leaflet.point(16, 16)
     });
   }
 }
