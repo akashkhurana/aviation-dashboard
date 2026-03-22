@@ -1,0 +1,17 @@
+<div #mapElement class="w-full h-full absolute inset-0 z-0"></div>
+
+<!-- Map Controls -->
+<app-map-controls></app-map-controls>
+
+<!-- Loading overlay -->
+<div *ngIf="aviationService.loadingState()"
+    class="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="flex flex-col items-center">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 mb-4"></div>
+        <div class="text-white text-xl font-light tracking-widest">CONNECTING TO OPENSKY...</div>
+        <div *ngIf="aviationService.errorState()"
+            class="mt-4 text-red-400 text-sm max-w-md text-center bg-black/50 p-2 rounded">
+            {{ aviationService.errorState() }}
+        </div>
+    </div>
+</div>

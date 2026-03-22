@@ -1,0 +1,18 @@
+<div
+    class="absolute top-4 right-4 z-50 bg-black/40 backdrop-blur-md border border-white/10 rounded-xl p-1 flex flex-col gap-1 shadow-2xl">
+    <button (click)="setMode('cluster')" [class.bg-blue-500]="aviationService.mapMode() === 'cluster'"
+        [class.bg-transparent]="aviationService.mapMode() !== 'cluster'"
+        class="px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors duration-200 hover:bg-white/20">
+        Clusters
+    </button>
+    <button (click)="setMode('heatmap')" [class.bg-blue-500]="aviationService.mapMode() === 'heatmap'"
+        [class.bg-transparent]="aviationService.mapMode() !== 'heatmap'"
+        class="px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors duration-200 hover:bg-white/20">
+        Heatmap
+    </button>
+    <button (click)="setMode('markers')" [class.bg-blue-500]="aviationService.mapMode() === 'markers'"
+        [class.bg-transparent]="aviationService.mapMode() !== 'markers'"
+        class="px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors duration-200 hover:bg-white/20">
+        Raw Markers
+    </button>
+</div>

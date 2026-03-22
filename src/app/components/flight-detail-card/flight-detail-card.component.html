@@ -1,0 +1,79 @@
+<!-- Slide-in Panel from Right -->
+<div class="fixed top-0 right-0 h-full w-[400px] z-[60] transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] pointer-events-none"
+    [class.translate-x-full]="!flight()" [class.translate-x-0]="flight()">
+
+    <div *ngIf="flight()"
+        class="h-full w-full bg-black/70 backdrop-blur-2xl border-l border-white/10 p-6 shadow-[-20px_0_50px_rgba(0,0,0,0.5)] pointer-events-auto flex flex-col relative">
+
+        <!-- Close Button -->
+        <button (click)="close()" class="absolute top-6 right-6 text-white/50 hover:text-white transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+
+        <!-- Header -->
+        <div class="mb-8 mt-2">
+            <div class="text-xs font-bold tracking-widest text-blue-400 mb-1">FLIGHT IDENTIFIER</div>
+            <h2 class="text-4xl font-light text-white tracking-tight">{{ flight()?.callsign || 'UNKNOWN' }}</h2>
+            <div class="text-sm font-mono text-white/50 mt-1">{{ flight()?.icao24 | uppercase }} • {{
+                flight()?.originCountry | uppercase }}</div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 gap-4 flex-1 content-start">
+
+            <!-- Velocity -->
+            <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+                <div class="text-xs text-white/50 mb-1">GROUND SPEED</div>
+                <div class="text-2xl font-light text-white">{{ flight()?.velocity | number:'1.0-1' }} <span
+                        class="text-sm text-white/30">m/s</span></div>
+            </div>
+
+            <!-- Altitude -->
+            <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+                <div class="text-xs text-white/50 mb-1">BARO ALTITUDE</div>
+                <div class="text-2xl font-light text-white">{{ flight()?.baroAltitude | number:'1.0-0' }} <span
+                        class="text-sm text-white/30">m</span></div>
+            </div>
+
+            <!-- Heading -->
+            <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+                <div class="text-xs text-white/50 mb-1">TRUE TRACK</div>
+                <div class="flex items-center gap-2">
+                    <div class="text-2xl font-light text-white">{{ flight()?.trueTrack | number:'1.0-0' }}°</div>
+                    <svg class="w-4 h-4 text-blue-400" [style.transform]="'rotate(' + flight()?.trueTrack + 'deg)'"
+                        viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L15 8H9L12 2Z" />
+                        <path d="M12 22V8" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Vertical Rate -->
+            <div class="bg-white/5 rounded-xl p-4 border border-white/5">
+                <div class="text-xs text-white/50 mb-1">VERTICAL RATE</div>
+                <div class="flex items-center gap-2">
+                    <div class="text-2xl font-light text-white">{{ flight()?.verticalRate || 0 | number:'1.0-1' }} <span
+                            class="text-sm text-white/30">m/s</span></div>
+                    <div *ngIf="flight()?.verticalRate" [class.text-green-500]="flight()!.verticalRate > 0"
+                        [class.text-red-500]="flight()!.verticalRate < 0">
+                        <svg *ngIf="flight()!.verticalRate > 0" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                        </svg>
+                        <svg *ngIf="flight()!.verticalRate < 0" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
